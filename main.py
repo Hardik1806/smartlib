@@ -1,9 +1,11 @@
 from book_service import BookService
 from student_service import StudentService
+from dashboard import Dashboard
 
 def main():
     book=BookService()
     student=StudentService()
+    dashboard=Dashboard()
     print("---- SmartLib: Digital Library")
     print("1.  Add New Book")
     print("2.  View All Books")
@@ -37,19 +39,19 @@ def main():
         case 7:
             student.view_students()
         case 8:
-            pass
+            book.issue_book()
         case 9:
-            pass
+            book.return_book()
         case 10:
-            pass
+            book.view_issued()
         case 11:
-            pass
+            book.overdue_books()
         case 12:
-            pass
+            student.borrow_history()
         case 13:
-            pass
+            dashboard.view_dashboard()
         case 0:
-            break
+            pass
         case _:
             print("invalid choice ")
 

@@ -1,4 +1,5 @@
 from database import get_connection 
+from datetime import date, time
 
 class BookService:
     def view_books(self):
@@ -79,5 +80,70 @@ class BookService:
         print("book has been deleted successfully")
         cursor.close()
         connection.close()
+
+    def issue_book(self):
+        book_id=int(input("please enter the book id of the book you want to issue"))
+        connection=get_connection()
+        cursor=connection.cursor()
+        self.issued_books=[]
+        self.issued_books.append(book_id)
+        cursor.execute(f"""
+        select available_quantity from tblbooks where book_id={book_id};
+""")
+        connection.commit()
+        avl_books=cursor.fetchall()
+        if avl_books>0:
+            avl_books=-1
+        else:
+            print("not enough books left to be issued")
+        cursor.execute(f"""
+        update tblbooks 
+        set available_quantity={avl_books} where book_id={book_id};
+""")
+        connection.commit()
+        cursor.close()
+        connection.close()
+
+    def return_book(self):
+        book_id=int(input("please enter the book id of the book you want to return "))
+        connection=get_connection()
+        cursor=connection.cursor()
+        cursor.execute(f"""
+        select available_quantity from tblbooks where book_id={book_id};
+""")
+        connection.commit()
+        avl_cnt=cursor.fetchall()
+        cursor.execute(f"""
+        update tblbooks 
+        set available_quantity={avl_cnt} where book_id={book_id};
+
+""")
+
+    def view_issued(self):
+        iss_bks=self.issued_books
+        connection=get_connection()
+        cursor=connection.cursor()
+        for r in iss_bks:
+            cursor.execute(f" select title from tblbooks where book_id={r}")
+        print("issues books are: ")
+        print(cursor.fetchall())
+
+    def overdue_books(self):
+        iss_books=self.issued_books
+        due_dates=[]
+        connection=get_connection()
+        cursor=connection.cursor()
+        for r in iss_books:
+            cursor.execute(f"select due_date from tbltransactions where book_id={r}")
+            connection.commit()
+            due_dates.append(cursor.fetchall())
+        for i in due_dates:
+            for j in iss_books:
+                if i>date.today:
+                    print(f"book with book id : {j} is overdue")
         
+
+
+        
+
 
